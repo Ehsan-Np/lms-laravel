@@ -1,0 +1,35 @@
+# Production overlay: DNS must resolve to this host; firewall permits inbound 80/443 only.
+services:
+  app:
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: ${APP_URL:?Set APP_URL=https://your-domain}
+      SESSION_SECURE_COOKIE: "true"
+      TRUSTED_PROXIES: 172.30.0.10
+  proxy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN to the public DNS name}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web: {condition: service_healthy}
+    networks:
+      lms:
+        ipv4_address: 172.30.0.10
+volumes:
+  caddy_data:
+  caddy_config:
+networks:
+  lms:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

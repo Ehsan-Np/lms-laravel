@@ -1,0 +1,292 @@
+LMS Laravel — Architecture & Project File Tree
+===============================================
+
+Architecture map
+---------------
+- HTTP/API entry points: routes/api.php and routes/web.php; tenant context and account-policy gates live in app/Http/Middleware.
+- Domain/API handlers: app/Http/Controllers/Api, grouped around identity, organization membership, registration/family, classroom, course/assignment, exam, communication, payment, reporting, and audit.
+- Persistence: app/Models and database/migrations; tenant ownership is represented by organization_id or by tenant-scoped parent relationships.
+- Cross-cutting services: app/Services for audit chaining, role/permission catalogs, course revisions, notification delivery, identity hashing, and payment/SMS/bot gateway abstractions.
+- Async/operations: app/Jobs, app/Console/Commands, routes/console.php, and Docker deployment files.
+- Browser client: resources/js React/TypeScript modules, built with Vite; public/index.php and resources/views provide the application shell.
+- Verification: tests/Feature and tests/Unit; the PHPUnit suite is configured for local Laravel regression checks on SQLite (see current execution evidence and caveats in PROGRESS_STATUS.md).
+- Credentials are supplied through environment/configuration; .env is intentionally excluded from this inventory.
+
+File tree (refreshed from workspace on 18 December 2026; generated dependencies, build output and caches excluded; 245 files counted under these exclusions)
+----------------------------------------------------------------------------------------------------------
+lms-laravel/
+├── app/
+│   ├── Console/
+│   │   └── Commands/
+│   │       ├── AutoSubmitExpiredExams.php
+│   │       ├── CreateOrganization.php
+│   │       ├── CreatePlatformAdmin.php
+│   │       ├── DispatchDueReminders.php
+│   │       ├── PruneOrphanedAttachments.php
+│   │       ├── PublishScheduledAnnouncements.php
+│   │       ├── RecoverStaleNotificationDeliveries.php
+│   │       └── VerifyAuditChain.php
+│   ├── Enums/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Api/
+│   │   │   │   ├── AssignmentController.php
+│   │   │   │   ├── AuditEventController.php
+│   │   │   │   ├── AuthController.php
+│   │   │   │   ├── BotLinkController.php
+│   │   │   │   ├── BotWebhookController.php
+│   │   │   │   ├── CalendarController.php
+│   │   │   │   ├── ClassroomController.php
+│   │   │   │   ├── CommunicationController.php
+│   │   │   │   ├── CourseController.php
+│   │   │   │   ├── ExamController.php
+│   │   │   │   ├── FamilyRegistrationController.php
+│   │   │   │   ├── FamilyWorkflowController.php
+│   │   │   │   ├── GuardianClaimController.php
+│   │   │   │   ├── InvoiceController.php
+│   │   │   │   ├── NotificationController.php
+│   │   │   │   ├── NotificationSettingsController.php
+│   │   │   │   ├── OrganizationMembershipController.php
+│   │   │   │   ├── OtpController.php
+│   │   │   │   ├── PasswordController.php
+│   │   │   │   ├── PaymentController.php
+│   │   │   │   ├── PlatformOrganizationController.php
+│   │   │   │   ├── RegistrationApprovalController.php
+│   │   │   │   ├── ReportController.php
+│   │   │   │   ├── StudentController.php
+│   │   │   │   └── StudentDossierController.php
+│   │   │   └── Controller.php
+│   │   └── Middleware/
+│   │       ├── RequireActiveAccount.php
+│   │       ├── RequireParentBotActivation.php
+│   │       ├── RequirePasswordChange.php
+│   │       └── ResolveTenantContext.php
+│   ├── Jobs/
+│   │   └── DeliverNotification.php
+│   ├── Models/
+│   │   ├── Announcement.php
+│   │   ├── AssignmentSubmission.php
+│   │   ├── Attachment.php
+│   │   ├── AuditEvent.php
+│   │   ├── BotConnection.php
+│   │   ├── BotLinkToken.php
+│   │   ├── Classroom.php
+│   │   ├── Conversation.php
+│   │   ├── Course.php
+│   │   ├── CourseAssignment.php
+│   │   ├── CourseEnrollment.php
+│   │   ├── CourseLesson.php
+│   │   ├── CourseRevision.php
+│   │   ├── Exam.php
+│   │   ├── ExamAnswer.php
+│   │   ├── ExamAttempt.php
+│   │   ├── ExamQuestion.php
+│   │   ├── Family.php
+│   │   ├── FamilyAppeal.php
+│   │   ├── FamilyChangeRequest.php
+│   │   ├── FamilyDocument.php
+│   │   ├── FamilyGuardian.php
+│   │   ├── Invoice.php
+│   │   ├── LessonProgress.php
+│   │   ├── LmsNotification.php
+│   │   ├── Message.php
+│   │   ├── MessageReport.php
+│   │   ├── Note.php
+│   │   ├── NotificationDelivery.php
+│   │   ├── NotificationRule.php
+│   │   ├── Organization.php
+│   │   ├── OrganizationIntegration.php
+│   │   ├── OrganizationMembership.php
+│   │   ├── OtpChallenge.php
+│   │   ├── PasswordResetAudit.php
+│   │   ├── Payment.php
+│   │   ├── Reminder.php
+│   │   ├── Student.php
+│   │   ├── StudentEnrollment.php
+│   │   └── User.php
+│   ├── Providers/
+│   │   └── AppServiceProvider.php
+│   └── Services/
+│       ├── Billing/
+│       │   ├── PaymentGateway.php
+│       │   ├── PaymentGatewayFactory.php
+│       │   ├── ZarinpalGateway.php
+│       │   └── ZibalGateway.php
+│       ├── Notifications/
+│       │   ├── Bots/
+│       │   │   ├── BaleBotGateway.php
+│       │   │   ├── BotGateway.php
+│       │   │   ├── BotGatewayFactory.php
+│       │   │   ├── EitaaBotGateway.php
+│       │   │   ├── RubikaBotGateway.php
+│       │   │   └── TelegramBotGateway.php
+│       │   └── Sms/
+│       │       ├── KavenegarGateway.php
+│       │       ├── MeliPayamakGateway.php
+│       │       ├── SmsGateway.php
+│       │       └── SmsGatewayFactory.php
+│       ├── AnnouncementPublisher.php
+│       ├── AuditChainHasher.php
+│       ├── AuditLogger.php
+│       ├── CourseRevisionRecorder.php
+│       ├── ExamSpreadsheetImporter.php
+│       ├── IdentityHasher.php
+│       ├── NotificationDispatcher.php
+│       ├── OrganizationRoleCatalog.php
+│       ├── PermissionCatalog.php
+│       └── PhoneNumberNormalizer.php
+├── bootstrap/
+│   ├── cache/
+│   │   ├── .gitignore
+│   │   ├── packages.php
+│   │   └── services.php
+│   ├── app.php
+│   └── providers.php
+├── config/
+│   ├── app.php
+│   ├── auth.php
+│   ├── cache.php
+│   ├── database.php
+│   ├── filesystems.php
+│   ├── hashing.php
+│   ├── lms.php
+│   ├── logging.php
+│   ├── queue.php
+│   ├── sanctum.php
+│   ├── services.php
+│   ├── session.php
+│   └── view.php
+├── database/
+│   ├── migrations/
+│   │   ├── create_lms_schema.php
+│   │   ├── 2026_12_18_000001_add_exam_subject_alignment_fields.php
+│   │   ├── 2026_12_18_000002_create_exam_question_assets_table.php
+│   │   └── 2026_12_18_000003_create_timetabling_tables.php
+│   └── seeders/
+├── docker/
+│   └── nginx.conf
+├── public/
+│   ├── templates/
+│   │   └── exam-import-template.xlsx
+│   └── index.php
+├── resources/
+│   ├── js/
+│   │   ├── AccountSettings.tsx
+│   │   ├── api.ts
+│   │   ├── app.css
+│   │   ├── App.tsx
+│   │   ├── AuditEvents.tsx
+│   │   ├── CalendarView.tsx
+│   │   ├── CourseAssignments.tsx
+│   │   ├── CourseComposer.tsx
+│   │   ├── CourseEditor.tsx
+│   │   ├── ExamComposer.tsx
+│   │   ├── ExamRunner.tsx
+│   │   ├── FamilyEditor.tsx
+│   │   ├── GuestExamPage.tsx
+│   │   ├── main.tsx
+│   │   ├── MathText.tsx
+│   │   ├── MessageModeration.tsx
+│   │   ├── PlatformOrganizationManagement.tsx
+│   │   ├── ReportCenter.tsx
+│   │   └── vite-env.d.ts
+│   ├── templates/
+│   │   └── exam-import-template.xlsx
+│   └── views/
+│       └── app.blade.php
+├── routes/
+│   ├── api.php
+│   ├── console.php
+│   └── web.php
+├── storage/
+│   ├── app/
+│   │   └── private/
+│   │       └── .gitignore
+│   ├── framework/
+│   │   ├── cache/
+│   │   │   └── data/
+│   │   ├── sessions/
+│   │   ├── testing/
+│   │   │   └── disks/
+│   │   │       └── private/
+│   │   │           └── attachments/
+│   │   │               └── 01MA5ZBQAP8J0SB8Q1705X4002/
+│   │   │                   └── confidential.pdf
+│   │   └── views/
+│   └── logs/
+│       └── laravel.log
+├── tests/
+│   ├── Feature/
+│   │   ├── AdminEndpointRoleMatrixTest.php
+│   │   ├── AdministrativePasswordResetSecurityTest.php
+│   │   ├── AnnouncementManagementTest.php
+│   │   ├── AssignmentAttachmentAccessTest.php
+│   │   ├── AuditChainTest.php
+│   │   ├── AuditEventTest.php
+│   │   ├── BotWebhookTenantIsolationTest.php
+│   │   ├── CalendarTest.php
+│   │   ├── ClassroomConversationScopeTest.php
+│   │   ├── ClassroomMigrationUpgradeTest.php
+│   │   ├── CommunicationTenantAudienceTest.php
+│   │   ├── ConversationAttachmentLifecycleTest.php
+│   │   ├── ConversationMembershipTest.php
+│   │   ├── CourseApiTest.php
+│   │   ├── CourseAssignmentTest.php
+│   │   ├── CourseLessonAttachmentAccessTest.php
+│   │   ├── ExamAttemptSafetyTest.php
+│   │   ├── ExamNavigationAndSpreadsheetImportTest.php
+│   │   ├── ExamOwnershipAuthorizationTest.php
+│   │   ├── FamilyRegistrationResubmissionTest.php
+│   │   ├── FamilyRegistrationSubmissionTest.php
+│   │   ├── FamilyWorkflowTest.php
+│   │   ├── FinancePermissionAuthorizationTest.php
+│   │   ├── GuardianClaimSafetyTest.php
+│   │   ├── GuardianRevocationAuthorizationTest.php
+│   │   ├── GuestExamAccessTest.php
+│   │   ├── MultiRolePermissionIsolationTest.php
+│   │   ├── NoteAuthorizationTest.php
+│   │   ├── NotificationDeliveryRecoveryTest.php
+│   │   ├── NotificationDeliveryTimingTest.php
+│   │   ├── NotificationSettingsAuthorizationTest.php
+│   │   ├── OrganizationTenantIsolationTest.php
+│   │   ├── OtpChallengeMigrationUpgradeTest.php
+│   │   ├── OtpLoginSafetyTest.php
+│   │   ├── PasswordResetOtpTest.php
+│   │   ├── PaymentWorkflowTest.php
+│   │   ├── PermissionCatalogTest.php
+│   │   ├── PhoneChangeOtpTest.php
+│   │   ├── PlatformOrganizationManagementTest.php
+│   │   ├── PruneOrphanedAttachmentsTest.php
+│   │   ├── RegistrationReviewWorkflowTest.php
+│   │   ├── ReminderDeliveryEligibilityTest.php
+│   │   ├── ReminderPermissionAuthorizationTest.php
+│   │   ├── ReminderRecurrenceTest.php
+│   │   ├── ReportAuthorizationTest.php
+│   │   ├── StudentConversationAuthorizationTest.php
+│   │   ├── StudentMessagingPrivacyTest.php
+│   │   ├── StudentSensitiveProfileAuthorizationTest.php
+│   │   └── TenantRouteMiddlewareTest.php
+│   ├── Unit/
+│   │   ├── IdentityHasherTest.php
+│   │   ├── PaymentGatewayVerificationTest.php
+│   │   └── ZibalGatewayVerificationTest.php
+│   └── TestCase.php
+├── .dockerignore
+├── .env.example
+├── artisan
+├── composer.json
+├── composer.lock
+├── docker-compose.yml
+├── Dockerfile
+├── Dockerfile.nginx
+├── IMPLEMENTATION_AUDIT.md
+├── IMPLEMENTATION_PLAN.md
+├── package-lock.json
+├── package.json
+├── PERMISSION_TEST_MATRIX.md
+├── phpunit.xml
+├── PROGRESS_STATUS.md
+├── PROJECT_STRUCTURE.txt
+├── README.md
+├── tsconfig.json
+└── vite.config.js

@@ -1,0 +1,150 @@
+services:
+  app:
+    image: ${APP_IMAGE:-schoolyar/lms-app:local}
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_KEY_FILE: /run/secrets/app_key
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      DB_HOST: ${DB_HOST:-db}
+      DB_USERNAME: ${DB_USERNAME:-schoolyar}
+      DB_DATABASE: ${DB_DATABASE:-schoolyar}
+      REDIS_HOST: redis
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+    secrets: [app_key, db_password, redis_password]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    volumes:
+      - private_storage:/var/www/html/storage/app/private
+      - font_storage:/var/www/html/public/fonts/custom
+    healthcheck:
+      test: ["CMD-SHELL", "php -r '$$s=@fsockopen(\"127.0.0.1\",9000); exit($$s?0:1);'"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+    networks: [lms]
+
+  web:
+    image: ${WEB_IMAGE:-schoolyar/lms-web:local}
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx
+    restart: unless-stopped
+    depends_on:
+      app: {condition: service_healthy}
+    volumes:
+      - font_storage:/var/www/html/public/fonts/custom:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks: [lms]
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-schoolyar}
+      MYSQL_USER: ${DB_USERNAME:-schoolyar}
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+    secrets: [db_password, db_root_password]
+    volumes: [mysql_data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [lms]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "P=$(cat /run/secrets/redis_password); exec redis-server --appendonly yes --requirepass \"$$P\""]
+    secrets: [redis_password]
+    healthcheck:
+      test: ["CMD-SHELL", "P=$$(cat /run/secrets/redis_password); REDISCLI_AUTH=\"$$P\" redis-cli ping 2>/dev/null | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes: [redis_data:/data]
+    networks: [lms]
+
+  queue:
+    image: ${APP_IMAGE:-schoolyar/lms-app:local}
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_KEY_FILE: /run/secrets/app_key
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      DB_HOST: ${DB_HOST:-db}
+      DB_USERNAME: ${DB_USERNAME:-schoolyar}
+      DB_DATABASE: ${DB_DATABASE:-schoolyar}
+      REDIS_HOST: redis
+    secrets: [app_key, db_password, redis_password]
+    command: ["php", "artisan", "queue:work", "database", "--queue=notifications,default", "--sleep=1", "--tries=5", "--timeout=120"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    volumes: [private_storage:/var/www/html/storage/app/private]
+    healthcheck:
+      test: ["CMD-SHELL", "ps | grep -q '[q]ueue:work'"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [lms]
+
+  scheduler:
+    image: ${APP_IMAGE:-schoolyar/lms-app:local}
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_KEY_FILE: /run/secrets/app_key
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      REDIS_PASSWORD_FILE: /run/secrets/redis_password
+      DB_HOST: ${DB_HOST:-db}
+      DB_USERNAME: ${DB_USERNAME:-schoolyar}
+      DB_DATABASE: ${DB_DATABASE:-schoolyar}
+      REDIS_HOST: redis
+    secrets: [app_key, db_password, redis_password]
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "ps | grep -q '[s]chedule:work'"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [lms]
+
+volumes:
+  mysql_data:
+  redis_data:
+  private_storage:
+  font_storage:
+networks:
+  lms:
+secrets:
+  app_key:
+    file: ${APP_KEY_FILE:?Run ops/init-local-secrets.sh locally or set the secret-manager file path}
+  db_password:
+    file: ${DB_PASSWORD_FILE:?Set DB_PASSWORD_FILE in the environment/secret store}
+  db_root_password:
+    file: ${DB_ROOT_PASSWORD_FILE:?Set DB_ROOT_PASSWORD_FILE in the environment/secret store}
+  redis_password:
+    file: ${REDIS_PASSWORD_FILE:?Set REDIS_PASSWORD_FILE in the environment/secret store}

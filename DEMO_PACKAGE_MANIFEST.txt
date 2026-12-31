@@ -1,0 +1,11 @@
+Schoolyar LMS — source package for the synthetic demo workspace
+
+The demo workspace is created from synthetic fixtures in database/seeders/DemoSeeder.php. This package contains no production database snapshot or user data.
+
+Installation-time import: set DEMO_MODE=true on the host before installation and select the optional demo import in the installer. A failed optional demo import does not roll back the real installation.
+
+Post-install import: on an already installed Schoolyar app with DEMO_MODE=true, use the platform admin demo lifecycle panel or run `php artisan schoolyar:demo-seed`.
+
+Reset/removal: set DEMO_RESET_ENABLED=true in addition to DEMO_MODE=true; then run `php artisan schoolyar:demo-reset --force` or `php artisan schoolyar:demo-remove --force`. These operations require the positively marked synthetic demo tenant and are tenant-scoped. They do not run migrate:fresh or remove the real installation anchor, other organizations, or their users. Private files are queued for safe pruning; paths still referenced by another tenant are preserved.
+
+Excluded: real .env files (except .env.example), credentials/keys, local databases and SQL dumps, storage uploads/logs, vendor/node_modules, generated builds, and test/runtime caches. Configure a fresh APP_KEY locally. Review docs/DEMO_IMPORT_PACKAGE.md and .env.example before enabling demo features.

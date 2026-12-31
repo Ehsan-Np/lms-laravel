@@ -1,0 +1,3 @@
+این آرشیو فقط handoff سورس است، نه بستهٔ آمادهٔ نصب در هاست: vendor/ را ندارد و اجرای Laravel بدون Composer dependencies شروع نمی‌شود.
+
+برای نصب ساده از ZIP self-contained با نام schoolyar-lms-hosting-installer.zip استفاده کنید؛ آن بسته شامل vendor/، public/build/، پوشه‌های runtime و START-HERE-FA.txt است. در نصب دستی سورس، ابتدا Composer dependencies را نصب کنید، assetهای production را build کنید و Document Root دامنه را روی public/ بگذارید. راهنما: docs/INSTALLER.md.

@@ -1,0 +1,492 @@
+{
+  "dataset_repository": "https://github.com/alr-rashidi/Awesome-Persian-Fonts",
+  "dataset_ref": "main at download time; assets are vendored and no runtime fetch is used",
+  "fonts": [
+    {
+      "family": "cairo",
+      "label": "قاهره",
+      "english_name": "Cairo",
+      "license": "OFL",
+      "source": "https://github.com/Gue3bara/Cairo",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Cairo.zip",
+      "variable": true,
+      "weights": [],
+      "files": [
+        {
+          "file": "cairo.woff2",
+          "weight": "variable",
+          "bytes": 140176
+        }
+      ]
+    },
+    {
+      "family": "amiri",
+      "label": "امیری",
+      "english_name": "Amiri",
+      "license": "OFL",
+      "source": "https://github.com/aliftype/amiri",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Amiri-1.003.zip",
+      "variable": false,
+      "weights": [
+        400,
+        700
+      ],
+      "files": [
+        {
+          "file": "amiri-400.woff2",
+          "weight": 400,
+          "bytes": 150324
+        },
+        {
+          "file": "amiri-700.woff2",
+          "weight": 700,
+          "bytes": 140316
+        }
+      ]
+    },
+    {
+      "family": "nazli",
+      "label": "نازلی",
+      "english_name": "Nazli",
+      "license": "GPL",
+      "source": "https://fontlibrary.org/en/font/nazli",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/nazli.zip",
+      "variable": false,
+      "weights": [
+        400,
+        700
+      ],
+      "files": [
+        {
+          "file": "nazli-400.woff2",
+          "weight": 400,
+          "bytes": 23848
+        },
+        {
+          "file": "nazli-700.woff2",
+          "weight": 700,
+          "bytes": 28492
+        }
+      ]
+    },
+    {
+      "family": "noon",
+      "label": "نون",
+      "english_name": "Noon",
+      "license": "OFL",
+      "source": "https://github.com/font-store/NoonFont",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Noon-Regular.zip",
+      "variable": false,
+      "weights": [
+        400
+      ],
+      "files": [
+        {
+          "file": "noon-400.woff2",
+          "weight": 400,
+          "bytes": 44348
+        }
+      ]
+    },
+    {
+      "family": "xb-shafigh",
+      "label": "XB شفیق",
+      "english_name": "XB Shafigh",
+      "license": "GPL",
+      "source": "https://fontlibrary.org/en/font/xb-shafigh",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Shafigh.zip",
+      "variable": false,
+      "weights": [
+        400,
+        700
+      ],
+      "files": [
+        {
+          "file": "xb-shafigh-400.woff2",
+          "weight": 400,
+          "bytes": 93548
+        },
+        {
+          "file": "xb-shafigh-700.woff2",
+          "weight": 700,
+          "bytes": 96560
+        }
+      ]
+    },
+    {
+      "family": "almarai",
+      "label": "المراعی",
+      "english_name": "Almarai",
+      "license": "OFL",
+      "source": "https://github.com/google/fonts/tree/main/ofl/almarai",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Almarai.zip",
+      "variable": false,
+      "weights": [
+        300,
+        400,
+        700,
+        800
+      ],
+      "files": [
+        {
+          "file": "almarai-300.woff2",
+          "weight": 300,
+          "bytes": 47396
+        },
+        {
+          "file": "almarai-400.woff2",
+          "weight": 400,
+          "bytes": 48628
+        },
+        {
+          "file": "almarai-700.woff2",
+          "weight": 700,
+          "bytes": 49920
+        },
+        {
+          "file": "almarai-800.woff2",
+          "weight": 800,
+          "bytes": 52184
+        }
+      ]
+    },
+    {
+      "family": "koodak",
+      "label": "کودک",
+      "english_name": "Koodak",
+      "license": "BVL",
+      "source": "https://fontlibrary.org/en/font/koodak",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/koodak.zip",
+      "variable": false,
+      "weights": [
+        400
+      ],
+      "files": [
+        {
+          "file": "koodak-400.woff2",
+          "weight": 400,
+          "bytes": 29312
+        }
+      ]
+    },
+    {
+      "family": "estedad",
+      "label": "استعداد",
+      "english_name": "Estedad",
+      "license": "OFL",
+      "source": "https://github.com/aminabedi68/Estedad",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Estedad-v8.5.zip",
+      "variable": true,
+      "weights": [],
+      "files": [
+        {
+          "file": "estedad.woff2",
+          "weight": "variable",
+          "bytes": 120924
+        }
+      ]
+    },
+    {
+      "family": "pfont",
+      "label": "قلم آزاد",
+      "english_name": "Free Persian Font",
+      "license": "OFL",
+      "source": "https://github.com/pfont/pfont",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/pfont.zip",
+      "variable": false,
+      "weights": [
+        400
+      ],
+      "files": [
+        {
+          "file": "pfont-400.woff2",
+          "weight": 400,
+          "bytes": 32312
+        }
+      ]
+    },
+    {
+      "family": "nahid",
+      "label": "ناهید",
+      "english_name": "Nahid",
+      "license": "BVL",
+      "source": "https://github.com/rastikerdar/nahid-font",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/nahid-font-v0.3.0.zip",
+      "variable": false,
+      "weights": [
+        400
+      ],
+      "files": [
+        {
+          "file": "nahid-400.woff2",
+          "weight": 400,
+          "bytes": 38244
+        }
+      ]
+    },
+    {
+      "family": "shabnam",
+      "label": "شبنم",
+      "english_name": "Shabnam",
+      "license": "OFL",
+      "source": "https://github.com/rastikerdar/shabnam-font",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/shabnam-font-v5.0.1.zip",
+      "variable": false,
+      "weights": [
+        400,
+        500
+      ],
+      "files": [
+        {
+          "file": "shabnam-400.woff2",
+          "weight": 400,
+          "bytes": 35748
+        },
+        {
+          "file": "shabnam-500.woff2",
+          "weight": 500,
+          "bytes": 37084
+        }
+      ]
+    },
+    {
+      "family": "vazirmatn",
+      "label": "وزیرمتن",
+      "english_name": "Vazirmatn",
+      "license": "OFL",
+      "source": "https://github.com/rastikerdar/vazirmatn",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/vazirmatn-v33.003.zip",
+      "variable": true,
+      "weights": [],
+      "files": [
+        {
+          "file": "vazirmatn.woff2",
+          "weight": "variable",
+          "bytes": 111152
+        }
+      ]
+    },
+    {
+      "family": "homa",
+      "label": "هما",
+      "english_name": "Homa",
+      "license": "GPL",
+      "source": "https://github.com/behnam/fonts-farsiweb",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/homa.ttf",
+      "variable": false,
+      "weights": [
+        400
+      ],
+      "files": [
+        {
+          "file": "homa-400.woff2",
+          "weight": 400,
+          "bytes": 17456
+        }
+      ]
+    },
+    {
+      "family": "xm-traffic",
+      "label": "XM ترافیک",
+      "english_name": "XM Traffic",
+      "license": "OFL",
+      "source": "https://fontlibrary.org/en/font/xm-traffic",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Traffic.zip",
+      "variable": false,
+      "weights": [
+        400,
+        700
+      ],
+      "files": [
+        {
+          "file": "xm-traffic-400.woff2",
+          "weight": 400,
+          "bytes": 81224
+        },
+        {
+          "file": "xm-traffic-700.woff2",
+          "weight": 700,
+          "bytes": 90460
+        }
+      ]
+    },
+    {
+      "family": "farbod",
+      "label": "فربد",
+      "english_name": "Farbod",
+      "license": "OFL",
+      "source": "https://github.com/font-store/FarbodFont",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Farbod-3.2.5.zip",
+      "variable": false,
+      "weights": [
+        400
+      ],
+      "files": [
+        {
+          "file": "farbod-400.woff2",
+          "weight": 400,
+          "bytes": 17060
+        }
+      ]
+    },
+    {
+      "family": "samim",
+      "label": "صمیم",
+      "english_name": "Samim",
+      "license": "OFL",
+      "source": "https://github.com/rastikerdar/samim-font",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/samim-font-v4.0.5.zip",
+      "variable": false,
+      "weights": [
+        400,
+        500,
+        700
+      ],
+      "files": [
+        {
+          "file": "samim-400.woff2",
+          "weight": 400,
+          "bytes": 36648
+        },
+        {
+          "file": "samim-500.woff2",
+          "weight": 500,
+          "bytes": 38124
+        },
+        {
+          "file": "samim-700.woff2",
+          "weight": 700,
+          "bytes": 38144
+        }
+      ]
+    },
+    {
+      "family": "jomhuria",
+      "label": "جمهوری",
+      "english_name": "Jomhuria",
+      "license": "OFL",
+      "source": "https://github.com/Tarobish/Jomhuria",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Jomhuria-Regular.ttf",
+      "variable": false,
+      "weights": [
+        400
+      ],
+      "files": [
+        {
+          "file": "jomhuria-400.woff2",
+          "weight": 400,
+          "bytes": 65240
+        }
+      ]
+    },
+    {
+      "family": "dastkhat",
+      "label": "دست‌خط",
+      "english_name": "Dastkhat",
+      "license": "OFL",
+      "source": "https://github.com/dastyar-io/dastkhat-font",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Dastkhat-v1.201.zip",
+      "variable": true,
+      "weights": [],
+      "files": [
+        {
+          "file": "Dastkhat-Variable.woff2",
+          "weight": "variable",
+          "bytes": 150584
+        }
+      ]
+    },
+    {
+      "family": "xm-yekan",
+      "label": "XM یکان",
+      "english_name": "XM Yekan",
+      "license": "GPL",
+      "source": "https://fontlibrary.org/en/font/xm-yekan",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/xm-yekan.zip",
+      "variable": false,
+      "weights": [
+        400
+      ],
+      "files": [
+        {
+          "file": "yekan-400.woff2",
+          "weight": 400,
+          "bytes": 15852
+        }
+      ]
+    },
+    {
+      "family": "mirza",
+      "label": "میرزا",
+      "english_name": "Mirza",
+      "license": "OFL",
+      "source": "https://github.com/Tarobish/Mirza",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Mirza.zip",
+      "variable": false,
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "files": [
+        {
+          "file": "mirza-400.woff2",
+          "weight": 400,
+          "bytes": 65468
+        },
+        {
+          "file": "mirza-500.woff2",
+          "weight": 500,
+          "bytes": 69264
+        },
+        {
+          "file": "mirza-600.woff2",
+          "weight": 600,
+          "bytes": 69256
+        },
+        {
+          "file": "mirza-700.woff2",
+          "weight": 700,
+          "bytes": 65840
+        }
+      ]
+    },
+    {
+      "family": "ario",
+      "label": "آریو",
+      "english_name": "Ario",
+      "license": "OFL",
+      "source": "https://github.com/MohamadDarvishi/Ario",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Ario_2.0.1.zip",
+      "variable": false,
+      "weights": [
+        400
+      ],
+      "files": [
+        {
+          "file": "ario-400.woff2",
+          "weight": 400,
+          "bytes": 27448
+        }
+      ]
+    },
+    {
+      "family": "aradvf",
+      "label": "آراد",
+      "english_name": "Arad",
+      "license": "OFL",
+      "source": "https://github.com/MohamadDarvishi/Arad",
+      "source_file": "https://github.com/alr-rashidi/Awesome-Persian-Fonts/raw/refs/heads/main/data/font-files/Arad_2.5.0.zip",
+      "variable": true,
+      "weights": [],
+      "files": [
+        {
+          "file": "aradvf.woff2",
+          "weight": "variable",
+          "bytes": 119352
+        }
+      ]
+    }
+  ]
+}

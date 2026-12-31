@@ -1,0 +1,218 @@
+[
+  {
+    "method": "GET",
+    "uri": "/api/invoices",
+    "review": {
+      "role_allow": "organization_admin, school_manager, finance; finance.view_all; guardian with can_view_financials (own family); student (own invoices)",
+      "role_deny": "teacher, staff, other roles without finance permission; other tenant",
+      "permission": "finance.view_all (read all); finance.manage does not grant read-all",
+      "ownership_scope": "student: own student record; guardian: family students with can_view_financials",
+      "tenant_scope": "organization_id on invoice and student (whereHas student org)",
+      "state_action_constraints": "read-only",
+      "deny_expected_status": "200 with scoped/empty list for non-finance viewers; 403 for disallowed scope",
+      "deny_no_state_change_test": "N/A read-only",
+      "deny_no_data_leak_test": "PASS: InvoiceDataPrivacyTest, FinanceRouteDenyMatrixTest (unrelated student cannot see other invoices)",
+      "test_reference": "InvoiceDataPrivacyTest; FinancePermissionAuthorizationTest; FinanceRouteDenyMatrixTest",
+      "reviewer_school_security": "PENDING_HUMAN_SIGNOFF",
+      "review_status": "AUTOMATED_TESTED_HUMAN_SIGNOFF_PENDING"
+    }
+  },
+  {
+    "method": "POST",
+    "uri": "/api/invoices",
+    "review": {
+      "role_allow": "organization_admin, school_manager, finance; finance.manage",
+      "role_deny": "student, guardian, teacher, staff without finance.manage; other tenant",
+      "permission": "finance.manage (finance.view_all alone is denied)",
+      "ownership_scope": "not applicable; target student must be active in the same organization",
+      "tenant_scope": "organization context from X-Organization-ID; student lookup filtered by organization_id",
+      "state_action_constraints": "creates unpaid invoice; audit event invoice.created",
+      "deny_expected_status": "403",
+      "deny_no_state_change_test": "PASS: FinanceRouteDenyMatrixTest (no forged invoice created by student); FinancePermissionAuthorizationTest",
+      "deny_no_data_leak_test": "PASS: denial response carries no invoice data",
+      "test_reference": "FinancePermissionAuthorizationTest; FinanceRouteDenyMatrixTest",
+      "reviewer_school_security": "PENDING_HUMAN_SIGNOFF",
+      "review_status": "AUTOMATED_TESTED_HUMAN_SIGNOFF_PENDING"
+    }
+  },
+  {
+    "method": "GET",
+    "uri": "/api/invoices/{invoice}",
+    "review": {
+      "role_allow": "finance roles with finance.view_all; guardian with can_view_financials for the student's family; the student",
+      "role_deny": "unrelated student; teacher/staff without finance permission; other tenant",
+      "permission": "finance.view_all",
+      "ownership_scope": "student self or guardian family with can_view_financials",
+      "tenant_scope": "invoice and student organization_id must match active tenant; cross-tenant returns 404",
+      "state_action_constraints": "read-only",
+      "deny_expected_status": "403 for same-tenant unrelated actors; 404 for cross-tenant",
+      "deny_no_state_change_test": "N/A read-only",
+      "deny_no_data_leak_test": "PASS: FinanceRouteDenyMatrixTest, InvoiceDataPrivacyTest",
+      "test_reference": "FinanceRouteDenyMatrixTest; InvoiceDataPrivacyTest",
+      "reviewer_school_security": "PENDING_HUMAN_SIGNOFF",
+      "review_status": "AUTOMATED_TESTED_HUMAN_SIGNOFF_PENDING"
+    }
+  },
+  {
+    "method": "POST",
+    "uri": "/api/payments/invoices/{invoice}/checkout",
+    "review": {
+      "role_allow": "organization_admin, school_manager, finance (finance.manage); approved guardian with can_pay for the student's family",
+      "role_deny": "unrelated student; guardian without can_pay; other tenant",
+      "permission": "finance.manage or guardian can_pay on approved family",
+      "ownership_scope": "payer must be admin or the student's approved guardian",
+      "tenant_scope": "invoice, student and gateway integration filtered by organization_id",
+      "state_action_constraints": "authorization is checked BEFORE gateway configuration status is revealed; requires Idempotency-Key 12-128 chars; invoice paid -> 409; creates initiated payment",
+      "deny_expected_status": "403 for unauthorized payers (checked before 422 gateway-configuration response)",
+      "deny_no_state_change_test": "PASS: FinanceRouteDenyMatrixTest (no payment created by unrelated student)",
+      "deny_no_data_leak_test": "PASS: gateway configuration status is not revealed to unauthorized payers (regression fixed this review)",
+      "test_reference": "PaymentWorkflowTest; FinanceRouteDenyMatrixTest",
+      "reviewer_school_security": "PENDING_HUMAN_SIGNOFF",
+      "review_status": "AUTOMATED_TESTED_HUMAN_SIGNOFF_PENDING"
+    }
+  },
+  {
+    "method": "GET",
+    "uri": "/api/payments/{payment}/status",
+    "review": {
+      "role_allow": "finance roles with finance.view_all; guardian with can_view_financials for the student's family; the original payer",
+      "role_deny": "unrelated student; other tenant",
+      "permission": "finance.view_all or guardian can_view_financials or original payer",
+      "ownership_scope": "payer self, or student's family guardian",
+      "tenant_scope": "payment, invoice and student organization_id must match; cross-tenant returns 404",
+      "state_action_constraints": "read-only",
+      "deny_expected_status": "403 for same-tenant unrelated; 404 for cross-tenant",
+      "deny_no_state_change_test": "N/A read-only",
+      "deny_no_data_leak_test": "PASS: PaymentWorkflowTest (admin listing never returns gateway secrets), FinanceRouteDenyMatrixTest",
+      "test_reference": "PaymentWorkflowTest; FinanceRouteDenyMatrixTest",
+      "reviewer_school_security": "PENDING_HUMAN_SIGNOFF",
+      "review_status": "AUTOMATED_TESTED_HUMAN_SIGNOFF_PENDING"
+    }
+  },
+  {
+    "method": "GET",
+    "uri": "/api/admin/payments",
+    "review": {
+      "role_allow": "organization_admin, school_manager, finance; finance.view_all",
+      "role_deny": "student, guardian, teacher, staff without finance.view_all; other tenant",
+      "permission": "finance.view_all",
+      "ownership_scope": "organization-wide finance listing (admin roles only)",
+      "tenant_scope": "payment -> invoice -> student organization_id filter",
+      "state_action_constraints": "read-only; gateway payload and secrets excluded",
+      "deny_expected_status": "403",
+      "deny_no_state_change_test": "N/A read-only",
+      "deny_no_data_leak_test": "PASS: FinanceRouteDenyMatrixTest (student denied); PaymentWorkflowTest (no gateway secrets)",
+      "test_reference": "FinanceRouteDenyMatrixTest; PaymentWorkflowTest",
+      "reviewer_school_security": "PENDING_HUMAN_SIGNOFF",
+      "review_status": "AUTOMATED_TESTED_HUMAN_SIGNOFF_PENDING"
+    }
+  },
+  {
+    "method": "POST",
+    "uri": "/api/admin/payments/{payment}/reconcile",
+    "review": {
+      "role_allow": "organization_admin, school_manager, finance; finance.manage",
+      "role_deny": "student, guardian, teacher, staff without finance.manage; other tenant",
+      "permission": "finance.manage",
+      "ownership_scope": "organization-wide (admin roles only)",
+      "tenant_scope": "payment -> invoice -> student organization_id filter; cross-tenant returns 404",
+      "state_action_constraints": "only for payments in initiated/pending/verification_failed; otherwise 409; gateway verification required",
+      "deny_expected_status": "403 for same-tenant unauthorized; 404 for cross-tenant",
+      "deny_no_state_change_test": "PASS: FinanceRouteDenyMatrixTest (payment status unchanged for student and cross-tenant finance manager)",
+      "deny_no_data_leak_test": "PASS: denial responses carry no payment data",
+      "test_reference": "FinanceRouteDenyMatrixTest; PaymentWorkflowTest",
+      "reviewer_school_security": "PENDING_HUMAN_SIGNOFF",
+      "review_status": "AUTOMATED_TESTED_HUMAN_SIGNOFF_PENDING"
+    }
+  },
+  {
+    "method": "GET",
+    "uri": "/api/admin/invoice-students",
+    "review": {
+      "role_allow": "organization_admin, school_manager, finance; finance.manage",
+      "role_deny": "student, guardian, teacher, staff without finance.manage; other tenant",
+      "permission": "finance.manage",
+      "ownership_scope": "organization-wide active student options (admin roles only)",
+      "tenant_scope": "student organization_id filter",
+      "state_action_constraints": "read-only",
+      "deny_expected_status": "403",
+      "deny_no_state_change_test": "N/A read-only",
+      "deny_no_data_leak_test": "PASS: FinanceRouteDenyMatrixTest (student denied); InvoiceStudentOptionsTest",
+      "test_reference": "InvoiceStudentOptionsTest; FinanceRouteDenyMatrixTest",
+      "reviewer_school_security": "PENDING_HUMAN_SIGNOFF",
+      "review_status": "AUTOMATED_TESTED_HUMAN_SIGNOFF_PENDING"
+    }
+  },
+  {
+    "method": "GET",
+    "uri": "/api/students/{student}",
+    "review": {
+      "role_allow": "organization_admin, school_manager, roles with students.read (all); other roles only for students in their active class/family scope (StudentAccessScope)",
+      "role_deny": "unrelated student; teacher/staff outside scope; other tenant",
+      "permission": "students.read or equivalent role scope",
+      "ownership_scope": "StudentAccessScope for active role (class/family relation)",
+      "tenant_scope": "student organization_id must match active tenant; cross-tenant returns 404",
+      "state_action_constraints": "read; audit event student.profile.viewed recorded only after authorization",
+      "deny_expected_status": "403 same-tenant unrelated; 404 cross-tenant",
+      "deny_no_state_change_test": "N/A read-only; no audit row written on denial (authorization precedes audit)",
+      "deny_no_data_leak_test": "PASS: StudentSensitiveDenyMatrixTest (unrelated student response contains no name)",
+      "test_reference": "StudentSensitiveDenyMatrixTest; StudentSensitiveProfileAuthorizationTest",
+      "reviewer_school_security": "PENDING_HUMAN_SIGNOFF",
+      "review_status": "AUTOMATED_TESTED_HUMAN_SIGNOFF_PENDING"
+    }
+  },
+  {
+    "method": "GET",
+    "uri": "/api/admin/students/{student}/sensitive-profile",
+    "review": {
+      "role_allow": "organization_admin, school_manager; student.sensitive.read or student.sensitive.review permission",
+      "role_deny": "teacher, student, guardian, staff without sensitive permissions; other tenant",
+      "permission": "student.sensitive.read / student.sensitive.review",
+      "ownership_scope": "organization-wide for authorized staff only",
+      "tenant_scope": "student organization_id filter; cross-tenant returns 404",
+      "state_action_constraints": "read; audit on access",
+      "deny_expected_status": "403 same-tenant unauthorized; 404 cross-tenant",
+      "deny_no_state_change_test": "N/A read-only",
+      "deny_no_data_leak_test": "PASS: StudentSensitiveDenyMatrixTest (teacher and unrelated student responses contain no health data)",
+      "test_reference": "StudentSensitiveDenyMatrixTest; StudentSensitiveProfileAuthorizationTest",
+      "reviewer_school_security": "PENDING_HUMAN_SIGNOFF",
+      "review_status": "AUTOMATED_TESTED_HUMAN_SIGNOFF_PENDING"
+    }
+  },
+  {
+    "method": "PUT",
+    "uri": "/api/admin/students/{student}/sensitive-profile",
+    "review": {
+      "role_allow": "organization_admin, school_manager; student.sensitive.review",
+      "role_deny": "teacher, student, guardian, staff without review permission; other tenant",
+      "permission": "student.sensitive.review",
+      "ownership_scope": "organization-wide for authorized staff only",
+      "tenant_scope": "student organization_id filter; cross-tenant returns 404",
+      "state_action_constraints": "writes sensitive sections; audit event recorded",
+      "deny_expected_status": "403 same-tenant unauthorized; 404 cross-tenant",
+      "deny_no_state_change_test": "PASS: StudentSensitiveDenyMatrixTest (teacher's PUT leaves health profile unchanged)",
+      "deny_no_data_leak_test": "PASS: denial responses carry no profile data",
+      "test_reference": "StudentSensitiveDenyMatrixTest; StudentSensitiveProfileAuthorizationTest",
+      "reviewer_school_security": "PENDING_HUMAN_SIGNOFF",
+      "review_status": "AUTOMATED_TESTED_HUMAN_SIGNOFF_PENDING"
+    }
+  },
+  {
+    "method": "DELETE",
+    "uri": "/api/admin/students/{student}/sensitive-profile",
+    "review": {
+      "role_allow": "organization_admin, school_manager, platform admin (global guard)",
+      "role_deny": "teacher, student, guardian, staff; other tenant",
+      "permission": "role-based only (organization_admin or school_manager); no permission-based erase",
+      "ownership_scope": "organization-wide for admin roles",
+      "tenant_scope": "student organization_id filter with row lock; cross-tenant returns 404",
+      "state_action_constraints": "requires reason (8-500 chars) and confirmation=DELETE; 409 when nothing to erase; clears health/insurance/support; audit with reason",
+      "deny_expected_status": "403 for unauthorized roles (checked before validation); 404 cross-tenant",
+      "deny_no_state_change_test": "PASS: StudentSensitiveDenyMatrixTest (unrelated student and teacher erase denied; profile intact; cross-tenant 404 intact)",
+      "deny_no_data_leak_test": "PASS: denial responses carry no profile data",
+      "test_reference": "StudentSensitiveDenyMatrixTest; SensitiveManualDeletionTest",
+      "reviewer_school_security": "PENDING_HUMAN_SIGNOFF",
+      "review_status": "AUTOMATED_TESTED_HUMAN_SIGNOFF_PENDING"
+    }
+  }
+]

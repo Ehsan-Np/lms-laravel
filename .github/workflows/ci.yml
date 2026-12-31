@@ -1,0 +1,208 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-sqlite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, gd, intl, mbstring, pdo_mysql, pdo_sqlite, sqlite3, zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run check:time-format
+      - name: Verify the generated 297-route handler inventory is current
+        run: |
+          python3 tools/generate_access_matrix.py
+          git diff --exit-code -- docs/access-handler-matrix.csv
+      - run: npm run build
+      - name: Lint PHP sources
+        run: find . -path ./vendor -prune -o -path ./node_modules -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Check PHP formatting
+        run: vendor/bin/pint --test
+      - name: Lint deployment shell scripts
+        run: for script in ops/*.sh; do bash -n "$script"; done
+      - name: Run PHPUnit suite with explicit result output
+        run: vendor/bin/phpunit --no-coverage
+      - run: npm run test:e2e -- --reporter=line
+        env:
+          PHP_BIN: php
+      - name: Verify deterministic self-contained release builds
+        run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          ops/package-web-release.sh madreseyar-v1.0.0 /tmp/schoolyar-release-a.zip
+          ops/package-web-release.sh madreseyar-v1.0.0 /tmp/schoolyar-release-b.zip
+          sha256sum /tmp/schoolyar-release-a.zip /tmp/schoolyar-release-b.zip
+          cmp --silent /tmp/schoolyar-release-a.zip /tmp/schoolyar-release-b.zip
+
+  mariadb-114:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root-ci-password
+          MARIADB_DATABASE: schoolyar_test
+          MARIADB_USER: schoolyar
+          MARIADB_PASSWORD: ci-test-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, gd, intl, mbstring, pdo_mysql, zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci
+      - name: Wait for MariaDB
+        run: |
+          for i in {1..60}; do
+            if mysqladmin ping -h127.0.0.1 -P3306 -uschoolyar -pci-test-password --silent; then exit 0; fi
+            sleep 2
+          done
+          echo 'MariaDB did not become ready' >&2
+          exit 1
+      - name: Apply all migrations from empty schema
+        run: php artisan migrate:fresh --force --no-interaction
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mariadb
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: schoolyar_test
+          DB_USERNAME: schoolyar
+          DB_PASSWORD: ci-test-password
+      - name: Apply legacy migrations and seed representative rows
+        run: |
+          php artisan migrate:fresh --path=tests/Fixtures/LegacyMigrations --force --no-interaction
+          php tests/Fixtures/seed-legacy-schema.php
+          php artisan migrate --path=database/migrations --force --no-interaction
+          php tests/Fixtures/assert-legacy-schema-upgrade.php
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mariadb
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: schoolyar_test
+          DB_USERNAME: schoolyar
+          DB_PASSWORD: ci-test-password
+      - name: Restore empty schema for MariaDB test suite
+        run: php artisan migrate:fresh --force --no-interaction
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mariadb
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: schoolyar_test
+          DB_USERNAME: schoolyar
+          DB_PASSWORD: ci-test-password
+      - name: Roll back the latest migration and re-apply
+        run: |
+          # The current migration set is the consolidated baseline plus the additive font tables migration.
+          # On this disposable database, rolling back one step exercises the font-table rollback without dropping the LMS baseline.
+          php artisan migrate:rollback --step=1 --force --no-interaction
+          php artisan migrate --force --no-interaction
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: mariadb
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: schoolyar_test
+          DB_USERNAME: schoolyar
+          DB_PASSWORD: ci-test-password
+      - name: Run full test suite against MariaDB (non-destructive test schema only)
+        run: vendor/bin/phpunit -c phpunit.mariadb.xml --no-coverage
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USERNAME: schoolyar
+          DB_PASSWORD: ci-test-password
+
+  redis-7:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, gd, intl, mbstring, pdo_sqlite, redis, zip
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - name: Start application worker on Redis queue
+        run: |
+          mkdir -p storage/logs storage/framework
+          nohup php artisan queue:work redis --queue=release-smoke --sleep=1 --tries=1 --timeout=30 --no-interaction > storage/logs/redis-smoke-worker.log 2>&1 &
+          echo $! > storage/framework/redis-smoke-worker.pid
+          for i in {1..30}; do
+            if kill -0 "$(cat storage/framework/redis-smoke-worker.pid)" 2>/dev/null; then break; fi
+            sleep 1
+          done
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: redis
+          SESSION_DRIVER: redis
+          QUEUE_CONNECTION: redis
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: 6379
+      - name: Verify Redis connectivity, cache, session, and worker round-trips
+        run: |
+          php tests/Fixtures/redis-smoke-dispatch.php
+          for i in {1..30}; do
+            if php tests/Fixtures/redis-smoke-verify.php; then exit 0; fi
+            sleep 1
+          done
+          cat storage/logs/redis-smoke-worker.log
+          echo 'Redis queue/cache/session verification failed' >&2
+          exit 1
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+          CACHE_STORE: redis
+          SESSION_DRIVER: redis
+          QUEUE_CONNECTION: redis
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: 6379

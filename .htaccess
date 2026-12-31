@@ -1,0 +1,33 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # This root gateway is only a convenience for Apache/XAMPP subfolder installs.
+    # Production should set the document root to public/ instead.
+    RewriteRule ^(?:\.env(?:\..*)?|\.git(?:/|$)|secrets(?:/|$)) - [F,NC,L]
+    RewriteRule ^(?:app|bootstrap|config|database|docs|node_modules|ops|resources|routes|storage|tests|vendor)(?:/|$) - [F,NC,L]
+    RewriteRule ^(?:artisan|composer\.(?:json|lock)|package(?:-lock)?\.json|phpunit[^/]*|vite\.config\.[^/]*|tsconfig\.json|README(?:\.[^/]*)?)$ - [F,NC,L]
+    RewriteRule ^public(?:/|$) - [F,NC,L]
+
+    # Expose only compiled/public static assets through the subfolder gateway.
+    RewriteRule ^(build|fonts|templates)/(.*)$ public/$1/$2 [END]
+    RewriteRule ^(favicon\.ico|robots\.txt|site\.webmanifest)$ public/$1 [END]
+
+    # Do not serve any other real repository file directly.
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^(?!index\.php$) - [F,L]
+
+    # All application routes (including /install) go through Laravel.
+    RewriteRule ^ index.php [END]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

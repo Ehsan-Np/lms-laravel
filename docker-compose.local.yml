@@ -1,0 +1,5 @@
+# Optional local-only HTTP exposure for manual browser checks; never use in production.
+services:
+  web:
+    ports:
+      - "${WEB_PORT:-8080}:80"
